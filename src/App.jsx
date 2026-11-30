@@ -10,6 +10,7 @@ import Quiz from "./pages/Quiz";
 import Result from "./pages/Result";
 import History from "./pages/History";
 import WeakTopics from "./pages/WeakTopics";
+import JoinClass from "./pages/JoinClass";
 
 // "/" shows the student dashboard, or sends a lecturer to their own page.
 function RoleHome() {
@@ -32,6 +33,7 @@ export default function App() {
                     <Route path="/result/:id" element={<ProtectedRoute role="student"><Result /></ProtectedRoute>} />
                     <Route path="/history" element={<ProtectedRoute role="student"><History /></ProtectedRoute>} />
                     <Route path="/weak-topics" element={<ProtectedRoute role="student"><WeakTopics /></ProtectedRoute>} />
+                    <Route path="/join-class" element={<ProtectedRoute role="student"><JoinClass /></ProtectedRoute>} />
                 </Routes>
             </div>
         </>

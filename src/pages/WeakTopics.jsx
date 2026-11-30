@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useData } from "../context/DataContext";
-import { computeTopicStats, WEAK_THRESHOLD, MIN_ANSWERS } from "../utils/stats";
+import { computeTopicStats, WEAK_THRESHOLD, MIN_ANSWERS } from "../utils/stats,js";
 import TopicBar from "../components/TopicBar";
 
 export default function WeakTopics() {
