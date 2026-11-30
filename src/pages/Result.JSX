@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useData } from "../context/DataContext";
-import { scoreAttempt, computeTopicStats } from "../utils/stats";
+import { scoreAttempt, computeTopicStats } from "../utils/stats,js";
 import TopicBar from "../components/TopicBar";
 
 export default function Result() {

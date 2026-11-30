@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useData } from "../context/DataContext";
-import { scoreAttempt } from "../utils/stats";
+import { scoreAttempt } from "../utils/stats,js";
 
 export default function History() {
     const { attempts, resetData } = useData();
