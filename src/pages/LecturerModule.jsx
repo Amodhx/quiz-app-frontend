@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getModules, getClassTopicStats } from "../services/api";
-import { MIN_CLASS_STUDENTS, WEAK_THRESHOLD } from "../utils/stats";
+import { MIN_CLASS_STUDENTS, WEAK_THRESHOLD } from "../utils/stats,js";
 import TopicBar from "../components/TopicBar";
 
 export default function LecturerModule() {
