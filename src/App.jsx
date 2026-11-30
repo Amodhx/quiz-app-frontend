@@ -12,6 +12,7 @@ import History from "./pages/History";
 import WeakTopics from "./pages/WeakTopics";
 import JoinClass from "./pages/JoinClass";
 import LecturerModule from "./pages/LecturerModule";
+import NotFound from "./pages/NotFound";
 
 // "/" shows the student dashboard, or sends a lecturer to their own page.
 function RoleHome() {
@@ -36,6 +37,7 @@ export default function App() {
                     <Route path="/weak-topics" element={<ProtectedRoute role="student"><WeakTopics /></ProtectedRoute>} />
                     <Route path="/join-class" element={<ProtectedRoute role="student"><JoinClass /></ProtectedRoute>} />
                     <Route path="/lecturer/module/:id" element={<ProtectedRoute role="lecturer"><LecturerModule /></ProtectedRoute>} />
+                    <Route path="*" element={<NotFound />} />
                 </Routes>
             </div>
         </>
