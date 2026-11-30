@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import StudentDashboard from "./pages/StudentDashboard";
 import NewQuiz from "./pages/NewQuiz";
 import LecturerDashboard from "./pages/LecturerDashboard";
+import Quiz from "./pages/Quiz";
 
 // "/" shows the student dashboard, or sends a lecturer to their own page.
 function RoleHome() {
@@ -24,6 +25,7 @@ export default function App() {
                     <Route path="/" element={<ProtectedRoute><RoleHome /></ProtectedRoute>} />
                     <Route path="/lecturer" element={<ProtectedRoute role="lecturer"><LecturerDashboard /></ProtectedRoute>} />
                     <Route path="/new-quiz" element={<ProtectedRoute role="student"><NewQuiz /></ProtectedRoute>} />
+                    <Route path="/quiz" element={<ProtectedRoute role="student"><Quiz /></ProtectedRoute>} />
                 </Routes>
             </div>
         </>
