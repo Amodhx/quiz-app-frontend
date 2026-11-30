@@ -1,8 +1,29 @@
+import { Routes, Route, Navigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
+import Login from "./pages/Login";
+import StudentDashboard from "./pages/StudentDashboard";
+import LecturerDashboard from "./pages/LecturerDashboard";
+
+// "/" shows the student dashboard, or sends a lecturer to their own page.
+function RoleHome() {
+    const { user } = useAuth();
+    if (user?.role === "lecturer") return <Navigate to="/lecturer" replace />;
+    return <StudentDashboard />;
+}
+
 export default function App() {
     return (
-        <div className="container">
-            <h1>AI Revision Assistant</h1>
-            <p className="muted">Frontend is running.</p>
-        </div>
+        <>
+            <Navbar />
+            <div className="container">
+                <Routes>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/" element={<ProtectedRoute><RoleHome /></ProtectedRoute>} />
+                    <Route path="/lecturer" element={<ProtectedRoute role="lecturer"><LecturerDashboard /></ProtectedRoute>} />
+                </Routes>
+            </div>
+        </>
     );
 }
