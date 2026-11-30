@@ -1,0 +1,31 @@
+export const WEAK_THRESHOLD = 60;     // below this percent = weak
+export const MIN_ANSWERS = 3;         // need at least this many answers to call a topic weak
+export const MIN_CLASS_STUDENTS = 5;  // lecturer view hides topics with fewer students (privacy)
+
+// Score of one attempt.
+export function scoreAttempt(attempt) {
+  const total = attempt.questions.length;
+  const correct = attempt.questions.filter((q) => q.selectedIndex === q.correctIndex).length;
+  const percent = total ? Math.round((correct / total) * 100) : 0;
+  return { correct, total, percent };
+}
+
+// Score per topic across a list of attempts. Weakest topics first.
+export function computeTopicStats(attempts) {
+  const map = {};
+  attempts.forEach((attempt) => {
+    attempt.questions.forEach((q) => {
+      if (q.selectedIndex === null || q.selectedIndex === undefined) return; // skip unanswered
+      if (!map[q.topic]) map[q.topic] = { topic: q.topic, answered: 0, correct: 0 };
+      map[q.topic].answered += 1;
+      if (q.selectedIndex === q.correctIndex) map[q.topic].correct += 1;
+    });
+  });
+
+  return Object.values(map)
+    .map((t) => {
+      const percent = Math.round((t.correct / t.answered) * 100);
+      return { ...t, percent, isWeak: t.answered >= MIN_ANSWERS && percent < WEAK_THRESHOLD };
+    })
+    .sort((a, b) => a.percent - b.percent);
+}
