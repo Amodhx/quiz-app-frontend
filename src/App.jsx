@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 import Login from "./pages/Login";
 import StudentDashboard from "./pages/StudentDashboard";
+import NewQuiz from "./pages/NewQuiz";
 import LecturerDashboard from "./pages/LecturerDashboard";
 
 // "/" shows the student dashboard, or sends a lecturer to their own page.
@@ -22,6 +23,7 @@ export default function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/" element={<ProtectedRoute><RoleHome /></ProtectedRoute>} />
                     <Route path="/lecturer" element={<ProtectedRoute role="lecturer"><LecturerDashboard /></ProtectedRoute>} />
+                    <Route path="/new-quiz" element={<ProtectedRoute role="student"><NewQuiz /></ProtectedRoute>} />
                 </Routes>
             </div>
         </>
