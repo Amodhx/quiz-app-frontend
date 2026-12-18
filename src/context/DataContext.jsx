@@ -1,23 +1,37 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { initialAttempts } from "../data/dummyData";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useAuth } from "./AuthContext";
+import { getAttempts } from "../services/api";
 
 const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
-    const [attempts, setAttempts] = useState(() => {
-        const saved = localStorage.getItem("attempts");
-        return saved ? JSON.parse(saved) : initialAttempts;
-    });
+    const { user } = useAuth();
+    const [attempts, setAttempts] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
+    const refreshAttempts = useCallback(async () => {
+        setLoading(true);
+        setError("");
+        try {
+            setAttempts(await getAttempts());
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    // Load the student's attempts after login. Clear them for other users.
     useEffect(() => {
-        localStorage.setItem("attempts", JSON.stringify(attempts));
-    }, [attempts]);
+        if (user?.role === "student") refreshAttempts();
+        else setAttempts([]);
+    }, [user, refreshAttempts]);
 
     const addAttempt = (attempt) => setAttempts((prev) => [attempt, ...prev]);
-    const resetData = () => setAttempts(initialAttempts);
 
     return (
-        <DataContext.Provider value={{ attempts, addAttempt, resetData }}>
+        <DataContext.Provider value={{ attempts, loading, error, refreshAttempts, addAttempt }}>
             {children}
         </DataContext.Provider>
     );

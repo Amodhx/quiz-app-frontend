@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -42,8 +42,11 @@ export default function Login() {
                     {loading ? "Logging in..." : "Log in"}
                 </button>
             </form>
+            <p className="muted">
+                No account? <Link to="/register">Create one</Link>
+            </p>
             <hr />
-            <p className="muted">Demo accounts (dummy data):</p>
+            <p className="muted">Demo accounts (work after running <code>npm run seed</code> in the backend):</p>
             <div className="row">
                 <button type="button" className="btn" onClick={() => fill("student@test.com", "1234")}>Use student</button>
                 <button type="button" className="btn" onClick={() => fill("lecturer@test.com", "1234")}>Use lecturer</button>

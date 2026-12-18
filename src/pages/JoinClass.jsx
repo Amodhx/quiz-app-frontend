@@ -1,11 +1,19 @@
-import { useState } from "react";
-import { joinClass } from "../services/api";
+import { useEffect, useState } from "react";
+import { getModules, joinClass, leaveClass } from "../services/api.js";
 
 export default function JoinClass() {
     const [code, setCode] = useState("");
     const [joined, setJoined] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
+
+    useEffect(() => {
+        getModules()
+            .then(setJoined)
+            .catch((err) => setError(err.message))
+            .finally(() => setLoading(false));
+    }, []);
 
     const handleJoin = async (e) => {
         e.preventDefault();
@@ -13,13 +21,20 @@ export default function JoinClass() {
         setMessage("");
         try {
             const found = await joinClass(code);
-            if (joined.some((m) => m.id === found.id)) {
-                setError("You already joined this class.");
-                return;
-            }
             setJoined([...joined, found]);
             setMessage(`Joined ${found.name}!`);
             setCode("");
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
+    const handleLeave = async (id) => {
+        setError("");
+        setMessage("");
+        try {
+            await leaveClass(id);
+            setJoined(joined.filter((m) => m.id !== id));
         } catch (err) {
             setError(err.message);
         }
@@ -29,7 +44,7 @@ export default function JoinClass() {
         <div>
             <h1>Join a class</h1>
             <div className="card">
-                <p className="muted">Enter the class code from your lecturer. Try CF-2026 or WD-2026.</p>
+                <p className="muted">Enter the class code from your lecturer.</p>
                 <form className="row" onSubmit={handleJoin}>
                     <input className="input" style={{ flex: 1, marginBottom: 0 }} placeholder="Class code"
                            value={code} onChange={(e) => setCode(e.target.value)} required />
@@ -41,10 +56,17 @@ export default function JoinClass() {
 
             <div className="card">
                 <h2>My classes</h2>
-                {joined.length === 0 ? (
+                {loading ? (
+                    <p className="muted">Loading...</p>
+                ) : joined.length === 0 ? (
                     <p className="muted">You have not joined any class yet.</p>
                 ) : (
-                    joined.map((m) => <p key={m.id}><strong>{m.name}</strong> ({m.classCode})</p>)
+                    joined.map((m) => (
+                        <div className="row" key={m.id} style={{ justifyContent: "space-between", marginBottom: 8 }}>
+                            <span><strong>{m.name}</strong> ({m.classCode})</span>
+                            <button className="btn" onClick={() => handleLeave(m.id)}>Leave</button>
+                        </div>
+                    ))
                 )}
             </div>
         </div>

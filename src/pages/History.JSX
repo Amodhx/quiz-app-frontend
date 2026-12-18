@@ -3,13 +3,16 @@ import { useData } from "../context/DataContext";
 import { scoreAttempt } from "../utils/stats,js";
 
 export default function History() {
-    const { attempts, resetData } = useData();
+    const { attempts, loading, error } = useData();
 
     return (
         <div>
             <h1>Results history</h1>
 
-            {attempts.length === 0 ? (
+            {loading && <p>Loading...</p>}
+            {error && <p className="error">{error}</p>}
+
+            {!loading && attempts.length === 0 ? (
                 <div className="card">
                     <p>No quizzes yet.</p>
                     <Link className="btn btn-primary" to="/new-quiz">Create a quiz</Link>
@@ -36,8 +39,6 @@ export default function History() {
                     </table>
                 </div>
             )}
-
-            <button className="btn" onClick={resetData}>Reset demo data</button>
         </div>
     );
 }

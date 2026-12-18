@@ -1,52 +1,42 @@
-import { users, questionBank, modules, classTopicStats } from "../data/dummyData";
+import { request } from "./http";
 
-// Pretend the network is slow, so loading states can be tested.
-const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
+// ---- Auth ----
+export const loginUser = (email, password) =>
+    request("/auth/login", { method: "POST", body: { email, password } });
 
-export async function loginUser(email, password) {
-  await delay(400);
-  const found = users.find((u) => u.email === email && u.password === password);
-  if (!found) throw new Error("Invalid email or password");
-  const { password: _removed, ...safeUser } = found;
-  return safeUser;
-}
+export const registerUser = (data) => request("/auth/register", { method: "POST", body: data });
 
-// Dummy: always returns the same sample questions. Later: AI generates them from the notes.
-export async function generateQuiz(notes) {
-  await delay(1200);
-  if (notes.trim().length < 30) {
-    throw new Error("Please paste at least 30 characters of notes.");
-  }
-  const questions = questionBank.map((q) => ({ ...q, selectedIndex: null }));
-  return { id: "q" + Date.now(), title: notes.trim().slice(0, 40) + "...", questions };
-}
+export const getMe = () => request("/auth/me").then((d) => d.user);
 
-export async function getModules() {
-  await delay(300);
-  return [...modules];
-}
+// ---- Modules ----
+export const getModules = () => request("/modules").then((d) => d.modules);
 
-export async function createModule(name) {
-  await delay(300);
-  const initials = name
-    .split(" ")
-    .filter(Boolean)
-    .map((w) => w[0].toUpperCase())
-    .join("");
-  const code = `${initials}-${Math.floor(1000 + Math.random() * 9000)}`;
-  const newModule = { id: "m" + Date.now(), name, classCode: code, students: 0 };
-  modules.push(newModule); // dummy only: lives in memory until page refresh
-  return newModule;
-}
+export const createModule = (name, topics = []) =>
+    request("/modules", { method: "POST", body: { name, topics } }).then((d) => d.module);
 
-export async function getClassTopicStats(moduleId) {
-  await delay(400);
-  return classTopicStats[moduleId] || [];
-}
+export const joinClass = (code) =>
+    request("/modules/join", { method: "POST", body: { code } }).then((d) => d.module);
 
-export async function joinClass(code) {
-  await delay(400);
-  const found = modules.find((m) => m.classCode.toLowerCase() === code.trim().toLowerCase());
-  if (!found) throw new Error("Class code not found");
-  return found;
-}
+export const leaveClass = (id) => request(`/modules/${id}/leave`, { method: "DELETE" });
+
+// Returns { module: { id, name }, topics: [{ topic, students, hidden, avgPercent, isWeak }] }
+export const getClassTopicStats = (moduleId) => request(`/modules/${moduleId}/topic-stats`);
+
+// ---- Quizzes ----
+export const generateQuiz = (notes, moduleId) =>
+    request("/quizzes/generate", { method: "POST", body: { notes, moduleId: moduleId || undefined } }).then(
+        (d) => d.quiz
+    );
+
+export const submitQuiz = (quizId, answers) =>
+    request(`/quizzes/${quizId}/submit`, { method: "POST", body: { answers } }).then((d) => d.attempt);
+
+// ---- Results and stats ----
+export const getAttempts = () => request("/attempts").then((d) => d.attempts);
+
+export const getAttempt = (id) => request(`/attempts/${id}`).then((d) => d.attempt);
+
+export const getMyStats = (moduleId) =>
+    request(`/stats/me${moduleId ? `?moduleId=${moduleId}` : ""}`).then((d) => d.topics);
+
+export const reportQuestion = (id) => request(`/questions/${id}/report`, { method: "POST" });

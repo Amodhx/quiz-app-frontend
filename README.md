@@ -1,21 +1,23 @@
 # AI Revision Assistant - Frontend
 
-React (Vite) frontend for the AI Revision Assistant. Currently runs on dummy data.
+React (Vite) frontend. Talks to the backend API (quiz-app-backend).
 
 ## Run
-    npm install
-    npm run dev
+1. Start the backend (see the backend README).
+2. Copy .env.example to .env and check VITE_API_URL.
+3. Run:
+   npm install
+   npm run dev
 
 ## Demo accounts
+After running `npm run seed` in the backend:
 - student@test.com / 1234
-- lecturer@test.com / 1234
+- lecturer@test.com / 1234 (class code CF-2026)
 
 ## Structure
 - src/pages: screens
 - src/components: shared UI
-- src/context: auth and data state
-- src/services/api.js: all "server" calls (dummy now, backend later)
-- src/data/dummyData.js: dummy data
-
-## Next
-Connect to the backend by replacing the functions in src/services/api.js.
+- src/context: auth and attempts state
+- src/services/http.js: fetch helper (token, errors)
+- src/services/api.js: all backend calls
+- src/utils/stats.js: scoring helpers and constants
